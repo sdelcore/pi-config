@@ -3,11 +3,27 @@
 let
   baseUrl = "http://llm.ai.tap";
   apiKey = "!${pkgs.coreutils}/bin/cat /var/lib/opnix/secrets/litellmApiKey";
+  subagents = pkgs.buildNpmPackage {
+    pname = "sdelcore-pi-extensions";
+    version = "0.1.0";
+    src = self;
+    npmDepsHash = "sha256-MAOJMhC93/fFuWCeyKsKvsSfZMy8bzjaYOCCM9ZStdE=";
+    dontNpmBuild = true;
+    installPhase = ''
+      mkdir -p "$out"
+      cp -r node_modules "$out/"
+    '';
+  };
   settings = {
     defaultProvider = "litellm";
-    defaultModel = "chatgpt/gpt-6-luna";
+    defaultModel = "chatgpt/gpt-6.1-sol";
     defaultThinkingLevel = "high";
-    packages = [ "${self}" "${litellm}" ];
+    packages = [ "${self}" "${litellm}" "${subagents}/node_modules/pi-subagents" ];
+    subagents = {
+      defaultModel = "litellm/chatgpt/gpt-6-luna";
+      agentOverrides.oracle.model = "litellm/chatgpt/gpt-6.1-sol";
+      defaultInheritGlobalContext = true;
+    };
     litellm = {
       providers.litellm.allowInsecureHttp = true;
       mcp.enabled = false;
