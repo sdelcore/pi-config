@@ -1,26 +1,22 @@
-{ self, pi }:
+{ self, pi, litellm }:
 { config, lib, pkgs, ... }:
 let
-  baseUrl = "http://llm.ai.tap/v1";
+  baseUrl = "http://llm.ai.tap";
   apiKey = "!${pkgs.coreutils}/bin/cat /var/lib/opnix/secrets/litellmApiKey";
-  model = id: {
-    inherit id;
-    reasoning = true;
-    input = [ "text" "image" ];
-    contextWindow = 922000;
-    maxTokens = 128000;
-  };
   settings = {
     defaultProvider = "litellm";
     defaultModel = "chatgpt/gpt-6-luna";
     defaultThinkingLevel = "high";
-    packages = [ "${self}" ];
+    packages = [ "${self}" "${litellm}" ];
+    litellm = {
+      providers.litellm.allowInsecureHttp = true;
+      mcp.enabled = false;
+      skills.enabled = false;
+    };
   };
   models = {
     providers.litellm = {
       inherit baseUrl apiKey;
-      api = "openai-completions";
-      models = map model [ "chatgpt/gpt-6-luna" "chatgpt/gpt-6.1-sol" ];
     };
   };
 in

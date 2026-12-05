@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "litellm": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796293407,
+        "narHash": "sha256-oxKY8rE8jUCG0PU7fW8x21G2j9baxICn++VLq1c+cAI=",
+        "owner": "balcsida",
+        "repo": "pi-provider-litellm",
+        "rev": "7745ec7b0a4ba6d8da73d11fa91694661bcd57e1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "balcsida",
+        "repo": "pi-provider-litellm",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1788316716,
@@ -54,6 +70,7 @@
     },
     "root": {
       "inputs": {
+        "litellm": "litellm",
         "pi": "pi"
       }
     }

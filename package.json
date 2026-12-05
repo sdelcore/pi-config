@@ -2,5 +2,7 @@
   "name": "sdelcore-pi-config",
   "version": "0.1.0",
   "private": true,
-  "keywords": ["pi-package"]
+  "keywords": ["pi-package"],
+  "type": "module",
+  "pi": { "extensions": ["./extensions/webfetch.ts"] }
 }
