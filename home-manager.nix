@@ -18,7 +18,7 @@ let
     defaultProvider = "litellm";
     defaultModel = "chatgpt/gpt-6.1-sol";
     defaultThinkingLevel = "high";
-    packages = [ "${self}" "${litellm}" "${subagents}/node_modules/pi-subagents" ];
+    packages = [ "${self}" "${litellm}" "${subagents}/node_modules/pi-subagents" "npm:pi-web-access@0.48.0" ];
     subagents = {
       defaultModel = "litellm/chatgpt/gpt-6-luna";
       agentOverrides.oracle.model = "litellm/chatgpt/gpt-6.1-sol";
@@ -30,6 +30,7 @@ let
       skills.enabled = false;
     };
   };
+  webSearch = builtins.fromJSON (builtins.readFile ./web-search-settings.json);
   models = {
     providers.litellm = {
       inherit baseUrl apiKey;
@@ -50,5 +51,19 @@ in
     fi
     mv "$out.tmp" "$out"
     chmod 600 "$out"
+
+    out="${config.home.homeDirectory}/.pi/agent/web-search.json"
+    if [ ! -f "$out" ]; then
+      printf '%s\n' '{}' > "$out"
+      chmod 600 "$out"
+    fi
+    tmp="$(${pkgs.coreutils}/bin/mktemp "$out.XXXXXX")"
+    if ${pkgs.jq}/bin/jq --argjson web '${builtins.toJSON webSearch}' \
+        '$web.defaults * . * $web.policy' "$out" > "$tmp"; then
+      mv "$tmp" "$out"
+    else
+      rm -f "$tmp"
+      exit 1
+    fi
   '';
 }

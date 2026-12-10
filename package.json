@@ -8,8 +8,7 @@
   "type": "module",
   "pi": {
     "extensions": [
-      "./extensions/webfetch/index.ts",
-      "./extensions/web-search/index.ts"
+      "./extensions/webfetch/index.ts"
     ]
   },
   "dependencies": {
