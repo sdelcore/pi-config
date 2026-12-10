@@ -1,13 +1,24 @@
 # Personal Pi configuration
 
 This repository is a Pi package and a Home Manager module. Pi and its LiteLLM
-extension are pinned through `flake.lock`. It includes an OpenCode-derived
-`webfetch` tool for fetching HTTP and HTTPS pages as Markdown, text, or HTML.
+extension are pinned through `flake.lock`. Custom tools are grouped by feature under `extensions/` and registered explicitly in `package.json`.
+
+- `webfetch` fetches HTTP and HTTPS pages as Markdown, text, or HTML.
+- `websearch` is provided by [pi-web-access](https://github.com/nicobailon/pi-web-access), pinned in Home Manager. Only its search tool is enabled, in retrieval-only mode. The existing `webfetch` still reads pages.
+
+Run `npm test` on Node 22.6+ for `webfetch` fixture tests.
+
+Pi installs the pinned npm package when it first loads on a machine with registry
+access. Search defaults to Exa's hosted MCP, which requires no key or local
+server. An Exa key, if already configured, uses Exa's authenticated API.
+Only use public search terms. To opt into SearXNG later, set `provider`
+to `"searxng"` and `webSearch.allowedProviders` to `["searxng"]` in
+`~/.pi/agent/web-search.json`, set `SEARXNG_BASE_URL` to a JSON-enabled
+instance, and restart Pi.
 
 The pinned LiteLLM extension discovers models from the gateway. It reads the
 API key at request time from `/var/lib/opnix/secrets/litellmApiKey`, not from
-the Nix store. The gateway currently uses HTTP, so credentials and requests
-are unencrypted on that network. Settings remain writable, but managed defaults
+the Nix store. The gateway is `https://llm.sdelcore.com`; insecure HTTP is disabled. Settings remain writable, but managed defaults
 and the package list are restored on activation.
 
 GitHub Copilot is a built-in Pi provider. Run `/login github-copilot` and follow
@@ -19,7 +30,7 @@ models. Use `/subagents-models` to inspect the current mapping. Pi defaults to
 Sol for the main agent; you can select a different model interactively.
 
 The NixOS configuration imports this repository as a private GitHub flake over
-SSH. Each machine evaluating it needs GitHub SSH access. It supplies the shared
+SSH. Machines using that SSH flake URL need GitHub SSH access. It supplies the shared
 agent instructions and MCP servers. Pi discovers
 skills in `~/.agents/skills` automatically. Do not put credentials in this
 repository or the Nix store.

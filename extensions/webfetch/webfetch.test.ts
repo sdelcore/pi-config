@@ -1,7 +1,7 @@
-// Adapted to Pi's tool contract; run with node --experimental-strip-types --test extensions/webfetch.test.ts.
+// Adapted to Pi's tool contract; run with node --experimental-strip-types --test extensions/webfetch/webfetch.test.ts.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import webfetch, { fetchWebContent } from "./webfetch.ts";
+import webfetch, { fetchWebContent } from "./index.ts";
 
 let executeTool: ((...args: [string, { url: string; format?: "text" | "markdown" | "html"; timeout?: number }, AbortSignal | undefined]) => Promise<unknown>) | undefined;
 webfetch({ registerTool(tool) { executeTool = tool.execute as typeof executeTool; } } as never);

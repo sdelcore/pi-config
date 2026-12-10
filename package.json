@@ -8,10 +8,13 @@
   "type": "module",
   "pi": {
     "extensions": [
-      "./extensions/webfetch.ts"
+      "./extensions/webfetch/index.ts"
     ]
   },
   "dependencies": {
     "pi-subagents": "0.90.0"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test extensions/*/*.test.ts"
   }
 }

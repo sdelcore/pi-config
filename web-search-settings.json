@@ -1,0 +1,47 @@
+{
+  "defaults": {
+    "provider": "exa",
+    "webSearch": {
+      "allowedProviders": [
+        "exa"
+      ]
+    }
+  },
+  "policy": {
+    "toolNames": {
+      "webSearch": "websearch"
+    },
+    "retrievalOnly": true,
+    "toolActivation": "eager",
+    "workflow": "none",
+    "allowBrowserCookies": false,
+    "tools": {
+      "webSearch": {
+        "enabled": true
+      },
+      "sourceCheck": {
+        "enabled": false
+      },
+      "fetchContent": {
+        "enabled": false
+      },
+      "getSearchContent": {
+        "enabled": false
+      }
+    },
+    "commands": {
+      "websearch": {
+        "enabled": false
+      },
+      "curator": {
+        "enabled": false
+      },
+      "search": {
+        "enabled": false
+      },
+      "google-account": {
+        "enabled": false
+      }
+    }
+  }
+}
