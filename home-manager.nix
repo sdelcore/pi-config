@@ -1,7 +1,7 @@
 { self, pi, litellm }:
 { config, lib, pkgs, ... }:
 let
-  baseUrl = "http://llm.ai.tap";
+  baseUrl = "https://llm.sdelcore.com";
   apiKey = "!${pkgs.coreutils}/bin/cat /var/lib/opnix/secrets/litellmApiKey";
   subagents = pkgs.buildNpmPackage {
     pname = "sdelcore-pi-extensions";
@@ -25,7 +25,7 @@ let
       defaultInheritGlobalContext = true;
     };
     litellm = {
-      providers.litellm.allowInsecureHttp = true;
+      providers.litellm.allowInsecureHttp = false;
       mcp.enabled = false;
       skills.enabled = false;
     };
