@@ -50,5 +50,5 @@ test("honors cancellation and registers the Pi tool", async () => {
   await assert.rejects(p, { name: "AbortError" });
   let name;
   register({ registerTool: (spec: { name: string }) => { name = spec.name; } } as Parameters<typeof register>[0]);
-  assert.equal(name, "web_search");
+  assert.equal(name, "websearch");
 });
