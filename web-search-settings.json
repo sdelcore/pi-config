@@ -1,9 +1,9 @@
 {
   "defaults": {
-    "provider": "searxng",
+    "provider": "exa",
     "webSearch": {
       "allowedProviders": [
-        "searxng"
+        "exa"
       ]
     }
   },

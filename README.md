@@ -9,12 +9,12 @@ extension are pinned through `flake.lock`. Custom tools are grouped by feature u
 Run `npm test` on Node 22.6+ for `webfetch` fixture tests.
 
 Pi installs the pinned npm package when it first loads on a machine with registry
-access. Search defaults to SearXNG with no automatic hosted fallback. Enable JSON
-on your instance and set `SEARXNG_BASE_URL` before launching Pi, then ask it to
-use `websearch` for the official Pi documentation. To opt into hosted keyless
-Exa instead, change `provider` to `"exa"` and
-`webSearch.allowedProviders` to `["exa"]` in `~/.pi/agent/web-search.json`,
-then restart Pi. Only use public search terms.
+access. Search defaults to Exa's hosted MCP, which requires no key or local
+server. An Exa key, if already configured, uses Exa's authenticated API.
+Only use public search terms. To opt into SearXNG later, set `provider`
+to `"searxng"` and `webSearch.allowedProviders` to `["searxng"]` in
+`~/.pi/agent/web-search.json`, set `SEARXNG_BASE_URL` to a JSON-enabled
+instance, and restart Pi.
 
 The pinned LiteLLM extension discovers models from the gateway. It reads the
 API key at request time from `/var/lib/opnix/secrets/litellmApiKey`, not from
