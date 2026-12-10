@@ -4,9 +4,9 @@ This repository is a Pi package and a Home Manager module. Pi and its LiteLLM
 extension are pinned through `flake.lock`. Custom tools are grouped by feature under `extensions/` and registered explicitly in `package.json`.
 
 - `webfetch` fetches HTTP and HTTPS pages as Markdown, text, or HTML.
-- `web_search` runs [OMP’s one-shot search](https://github.com/can1357/oh-my-pi/blob/main/docs/tools/web_search.md) with the `omp` already on your PATH. It does not launch an agent session, install OMP, or copy its provider stack. Search uses OMP’s configured web model and credentials, separately from Pi’s LiteLLM provider. Optionally set `PI_WEB_SEARCH_MODEL` in your environment to pin an OMP search selector (for example `web/duckduckgo`). A host without OMP can still use Pi and webfetch.
+- `web_search` calls the existing Exa search tool at `https://llm.sdelcore.com/v1/search/exa-search` directly. It returns up to five titles, URLs, and short snippets. It does not launch another process or use an LLM for search. Pi uses the managed LiteLLM key file below, or `PI_WEB_SEARCH_API_KEY` on a runner that grants the key access to `exa-search`. Exa credentials stay on the gateway.
 
-Run `npm test` on Node 22.6+ for fixture tests; they require no real provider credentials. For a live provider check, run `omp q --limit 5 'Pi coding agent documentation'` from your home directory.
+Run `npm test` on Node 22.6+ for fixture tests; they require no real provider credentials. For a live check, ask Pi to use `web_search` to find the official Pi coding agent documentation. This sends the query through LiteLLM to Exa; use public search terms only.
 
 The pinned LiteLLM extension discovers models from the gateway. It reads the
 API key at request time from `/var/lib/opnix/secrets/litellmApiKey`, not from

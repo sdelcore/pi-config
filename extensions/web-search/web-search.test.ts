@@ -1,58 +1,54 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, beforeEach, test } from "node:test";
-import webSearch, { searchWithOmp } from "./index.ts";
+import { test } from "node:test";
+import register, { searchWeb } from "./index.ts";
 
-let dir: string;
-const originalEnv = { ...process.env };
-beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "pi-omp-test-"));
-  process.env.PATH = dir;
-  delete process.env.PI_WEB_SEARCH_MODEL;
-});
-afterEach(async () => {
-  process.env.PATH = originalEnv.PATH;
-  if (originalEnv.PI_WEB_SEARCH_MODEL === undefined) delete process.env.PI_WEB_SEARCH_MODEL;
-  else process.env.PI_WEB_SEARCH_MODEL = originalEnv.PI_WEB_SEARCH_MODEL;
-  await rm(dir, { recursive: true, force: true });
-});
+const key = async () => "fixture-key";
 
-async function fakeOmp(body: string): Promise<void> {
-  await writeFile(join(dir, "omp"), "#!/bin/sh\n" + body, { mode: 0o700 });
-}
-
-test("registers web_search and sends the query as one literal argument", async () => {
-  await fakeOmp("printf '\\033[32m%s\\033[0m\\n' \"$@\"\n");
-  let registered: { name: string; execute: (...args: unknown[]) => Promise<unknown> } | undefined;
-  webSearch({ registerTool(tool) { registered = tool; } } as never);
-  assert.equal(registered?.name, "web_search");
-  assert.deepEqual(await registered?.execute("test", { query: " Pi docs; echo not-a-command " }), {
-    content: [{ type: "text", text: "q\n--limit\n5\nPi docs; echo not-a-command" }],
-  });
+test("posts directly to the managed Exa route and limits context", async () => {
+  const request: typeof fetch = async (url, init) => {
+    assert.equal(url, "https://llm.sdelcore.com/v1/search/exa-search");
+    assert.equal(init?.method, "POST");
+    assert.equal(init?.redirect, "error");
+    assert.equal(new Headers(init?.headers).get("authorization"), "Bearer fixture-key");
+    assert.deepEqual(JSON.parse(String(init?.body)), { query: "Pi docs", max_results: 5 });
+    return Response.json({ results: [
+      { title: "Unsafe", url: "javascript:alert(1)" },
+      { title: "Duplicate", url: "https://example.com/0" },
+      ...Array.from({ length: 8 }, (_, i) => ({ title: "Result " + i, url: "https://example.com/" + i, snippet: "x".repeat(400) })),
+    ] });
+  };
+  const result = await searchWeb(" Pi docs ", undefined, request, key);
+  assert.equal(result.split("\n\n").length, 5);
+  assert.ok(result.includes("x".repeat(350)));
+  assert.ok(!result.includes("x".repeat(351)));
+  assert.ok(!result.includes("javascript:"));
+  assert.ok(!result.includes("Result 5"));
 });
 
-test("uses a host-configured OMP search model without letting the query set flags", async () => {
-  await fakeOmp("printf '%s\\n' \"$@\"\n");
-  process.env.PI_WEB_SEARCH_MODEL = "web/duckduckgo";
-  assert.equal(await searchWithOmp("Pi site:github.com"), "q\n--limit\n5\n--model\nweb/duckduckgo\nPi site:github.com");
-  await assert.rejects(searchWithOmp("--help"), /Start with a search term/);
-  await assert.rejects(searchWithOmp("   "), /single-line search query/);
+test("validates before requesting and requires a key", async () => {
+  const noRequest = async () => { assert.fail("unexpected network request"); };
+  await assert.rejects(searchWeb(" ", undefined, noRequest, key), /single-line/);
+  await assert.rejects(searchWeb("test", undefined, noRequest, async () => ""), /needs the managed/);
 });
 
-test("reports missing OMP and hides child diagnostics", async () => {
-  await assert.rejects(searchWithOmp("Pi"), /not available on PATH/);
-  await fakeOmp("printf 'private diagnostic\\n' >&2; exit 1\n");
-  await assert.rejects(searchWithOmp("Pi"), { message: "OMP search failed. Run omp q in your terminal to check your search provider and credentials." });
+test("does not expose provider error bodies and handles malformed responses", async () => {
+  await assert.rejects(searchWeb("test", undefined, async () => new Response("secret fixture", { status: 403 }), key), { message: "LiteLLM rejected search. Check the key and its access to exa-search." });
+  await assert.rejects(searchWeb("test", undefined, async () => Response.json({ junk: true }), key), /unexpected response/);
+  assert.equal(await searchWeb("test", undefined, async () => Response.json({ results: [] }), key), "No web results found.");
 });
 
-test("handles cancellation and rejects empty and oversized responses", async () => {
-  const controller = new AbortController();
-  controller.abort(new Error("search cancelled"));
-  await assert.rejects(searchWithOmp("Pi", controller.signal), /search cancelled/);
-  await fakeOmp("exit 0\n");
-  await assert.rejects(searchWithOmp("Pi"), /no search output/);
-  await fakeOmp("i=0; while [ \"$i\" -lt 1500 ]; do printf '%080d' 0; i=$((i+1)); done\n");
-  await assert.rejects(searchWithOmp("Pi"), /output was too large/);
+test("honors cancellation and registers the Pi tool", async () => {
+  const ctrl = new AbortController();
+  const p = searchWeb("test", ctrl.signal, async (_url, init) => {
+    const signal = init!.signal!;
+    return new Promise<Response>((_resolve, reject) => {
+      if (signal.aborted) reject(signal.reason);
+      else signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    });
+  }, key);
+  ctrl.abort();
+  await assert.rejects(p, { name: "AbortError" });
+  let name;
+  register({ registerTool: (spec: { name: string }) => { name = spec.name; } } as Parameters<typeof register>[0]);
+  assert.equal(name, "web_search");
 });
