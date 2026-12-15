@@ -14,14 +14,15 @@ let
       cp -r node_modules "$out/"
     '';
   };
+  defaultModel = "chatgpt/gpt-6.3-astra";
   settings = {
     defaultProvider = "litellm";
-    defaultModel = "chatgpt/gpt-6.1-sol";
+    inherit defaultModel;
     defaultThinkingLevel = "high";
     packages = [ "${self}" "${litellm}" "${subagents}/node_modules/pi-subagents" "npm:pi-web-access@0.48.0" ];
     subagents = {
       defaultModel = "litellm/chatgpt/gpt-6-luna";
-      agentOverrides.oracle.model = "litellm/chatgpt/gpt-6.1-sol";
+      agentOverrides.oracle.model = "litellm/${defaultModel}";
       defaultInheritGlobalContext = true;
     };
     litellm = {
@@ -39,6 +40,8 @@ let
 in
 {
   home.packages = [ pi.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+  home.file.".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
+  home.file.".pi/agent/agents/orchestrator.md".source = ./agents/orchestrator.md;
   home.file.".pi/agent/models.json".text = builtins.toJSON models;
   home.activation.piSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     out="${config.home.homeDirectory}/.pi/agent/settings.json"

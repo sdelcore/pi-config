@@ -24,10 +24,17 @@ and the package list are restored on activation.
 GitHub Copilot is a built-in Pi provider. Run `/login github-copilot` and follow
 the device login on each machine; credentials stay in Pi's private auth file.
 
-Pi includes `pi-subagents` for delegated and parallel work. Workers default to
-LiteLLM Luna and the oracle to Sol; per-run overrides can select other available
-models. Use `/subagents-models` to inspect the current mapping. Pi defaults to
-Sol for the main agent; you can select a different model interactively.
+Pi uses `pi-subagents` for two levels of delegation. The main agent handles
+user decisions and sends work to one `orchestrator`. The orchestrator reads
+`~/.agents/skills/orchestrate/SKILL.md` and assigns work to specialists.
+The main agent defaults to GPT-6.3 Astra. The orchestrator inherits the main
+model. The oracle uses Astra and other specialists default to Luna.
+Use `/subagents-models` to inspect the mapping.
+
+Home Manager installs `agents/orchestrator.md` and `APPEND_SYSTEM.md`. The
+latter sets the delegation policy and Simplified Technical English style.
+Ask for direct work to skip delegation. A trusted project's own
+`.pi/APPEND_SYSTEM.md` replaces the global prompt addition.
 
 The NixOS configuration imports this repository as a private GitHub flake over
 SSH. Machines using that SSH flake URL need GitHub SSH access. It supplies the shared
